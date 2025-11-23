@@ -2,17 +2,10 @@
 #include <stdlib.h>
 #include "board.h"
 
-#if 0
-int board_getSharkPosition(void);
-int board_stepShark(void);
-#endif
-
-#define N_BOARD		   			20
 #define N_COINPOS				12
 #define MAX_COIN				4
-
-#define BOARDSTATUS_OK			1
-#define BOARDSTATUS_NOK			0
+#define MAX_SHARKSTEP 			6
+#define SHARK_INITPOS 			-4
 
 //board variables
 static int board_status[N_BOARD];
@@ -21,27 +14,25 @@ static int board_coin[N_BOARD];
 //shark variable
 static int shark_position;
 
-void board_printBoardStatus(void)
+int board_stepShark(void)
 {
+	int step = rand()%MAX_SHARKSTEP+1;
 	int i;
-	
-	printf("-------------------- BOARD STATUS --------------------\n");
-	for (i=0; i<N_BOARD; i++)
+	for (i=0; i<step; i++)
 	{
-		printf("|");
-		
-		if (board_status[i] == BOARDSTATUS_NOK)
-			printf("X");
-		else
-			printf("O");
+		int posIdx = shark_position + i + 1;
+		if (posIdx >= 0)
+			board_status[posIdx] = BOARDSTATUS_NOK	;
 	}
-	printf("|\n");
-	printf("------------------------------------------------------\n");
+	shark_position += step;
 }
 
 void board_initBoard(void)
 {
 	int i;
+	
+	shark_position = SHARK_INITPOS;
+	
 	//initialize arrays
 	for (i=0; i<N_BOARD; i++)
 	{
@@ -63,6 +54,24 @@ void board_initBoard(void)
 		}
 		while(flag_allocated == 0);
 	}	
+}
+
+void board_printBoardStatus(void)
+{
+	int i;
+	
+	printf("-------------------- BOARD STATUS --------------------\n");
+	for (i=0; i<N_BOARD; i++)
+	{
+		printf("|");
+		
+		if (board_status[i] == BOARDSTATUS_NOK)
+			printf("X");
+		else
+			printf("O");
+	}
+	printf("|\n");
+	printf("------------------------------------------------------\n");
 }
 
 int board_getBoardStatus(int pos)
